@@ -71,8 +71,8 @@ def plot_tracking_performance(
             ax1, time, ch1_actual, ch1_target, ch1_label, ch1_unit, "tab:blue", "tab:red"
         )
         _plot_channel(
-            ax2, time, ch2_actual, ch2_target, ch2_label, ch2_unit, "tab:green", "tab:orange"
-        )
+            ax2, time, ch2_actual, ch2_target, ch2_label, ch2_unit, "tab:green", "tab:orange" # type: ignore
+        ) 
         ax2.set_xlabel("Time (s)")
         axes = (ax1, ax2)
     else:
@@ -113,6 +113,43 @@ def plot_attitude_tracking(
         ("Roll Angle", roll_actual, roll_target, "tab:blue"),
         ("Pitch Angle", pitch_actual, pitch_target, "tab:green"),
         ("Yaw Angle", yaw_actual, yaw_target, "tab:purple"),
+    ]
+
+    for ax, (label, actual, target, actual_color) in zip(axes, channels):
+        ax.plot(time, target, "k--", linewidth=1.3, label=f"Target {label}")
+        ax.plot(time, actual, color=actual_color, linewidth=1.6, label=f"Actual {label}")
+        ax.axhline(0.0, color="gray", linestyle=":", linewidth=0.8)
+        ax.set_ylabel(f"{label} ({unit})")
+        ax.set_title(f"{label} Tracking Performance")
+        ax.grid(True, linestyle=":", alpha=0.6)
+        ax.legend(loc="upper right", fontsize=8.5)
+
+    axes[-1].set_xlabel("Time (s)")
+    fig.tight_layout()
+
+    if show:
+        plt.show()
+
+    return fig, axes
+
+def plot_position_tracking(
+    time: np.ndarray,
+    x_actual: np.ndarray,
+    x_target: np.ndarray,
+    y_actual: np.ndarray,
+    y_target: np.ndarray,
+    z_actual: np.ndarray,
+    z_target: np.ndarray,
+    unit: str = "m",
+    show: bool = True,
+):
+    """Plot 3-axis world position tracking (X, Y, Z) with target and actual traces."""
+    fig, axes = plt.subplots(3, 1, figsize=(10, 9), sharex=True)
+
+    channels = [
+        ("X Position", x_actual, x_target, "tab:blue"),
+        ("Y Position", y_actual, y_target, "tab:green"),
+        ("Z Altitude", z_actual, z_target, "tab:purple"),
     ]
 
     for ax, (label, actual, target, actual_color) in zip(axes, channels):

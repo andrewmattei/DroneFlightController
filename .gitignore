@@ -1,3 +1,4 @@
 .venv
 CODEBASE_REVIEW.md
 *.pyc
+tests
